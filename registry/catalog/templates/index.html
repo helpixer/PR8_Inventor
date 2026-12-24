@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Реєстр обладнання · Облік обладнання</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f8;color:#162e49;font:16px/1.5 system-ui,sans-serif}
+main{max-width:850px;margin:5vh auto;padding:0 18px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #cad4df;padding:16px 0;font-weight:600}
+h1{font-size:clamp(25px,5vw,32px);line-height:1.2;margin:28px 0 20px}
+section{background:white;border:1px solid #d6dfe7;border-radius:10px;padding:24px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input,button{font:inherit;border-radius:6px;padding:10px 14px}
+input{width:100%;border:1px solid #98acbe;color:inherit}
+button{background:#194e89;color:white;border:none;cursor:pointer;font-weight:600}
+button:hover{background:#103561}
+a{color:#174f91;text-underline-offset:3px}
+.field{margin:0 0 20px}.errorlist{list-style:none;padding:0;color:#a02b1c;margin:6px 0}
+.success{background:#dbf3e9;color:#154a35;padding:14px;border-radius:6px;overflow-wrap:anywhere}
+.filter{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.filter div{flex:1;min-width:140px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left}
+th,td{border-bottom:1px solid #e1e7ef;padding:12px 10px;overflow-wrap:anywhere}
+th{font-size:14px;color:#3d5570;background:#f2f6fb}
+td:first-child{font-weight:600}small{color:#516881}
+@media(max-width:560px){section{padding:14px}td,th{padding:8px 5px}table{font-size:14px}}
+</style>
+</head>
+<body><main>
+<header><span>Облік обладнання</span><a href="http://127.0.0.1:8000/">Додати обладнання</a></header>
+<h1>Реєстр обладнання</h1>
+
+<section>
+<form class="filter" method="get" action="/">
+<div><label for="room">Кабінет</label><input id="room" name="room" value="{{ room }}" placeholder="Усі кабінети" maxlength="20"></div>
+<button type="submit">Знайти</button>
+<a href="/">Показати всі</a>
+</form>
+<div class="row"><p>Усього одиниць <strong>{{ total }}</strong></p>{% if room %}<p>Знайдено <strong>{{ items|length }}</strong></p>{% endif %}</div>
+<div class="scroll">
+<table><thead><tr><th>Інв. номер</th><th>Назва</th><th>Кабінет</th><th>Дата реєстрації</th></tr></thead>
+<tbody>{% for item in items %}
+<tr><td>{{ item.code }}</td><td>{{ item.name }}</td><td>{{ item.room }}</td><td>{{ item.created_at|date:"d.m.Y H:i" }}</td></tr>
+{% empty %}
+<tr><td colspan="4">{% if room %}У цьому кабінеті обладнання не знайдено.{% else %}Записів поки немає.{% endif %}</td></tr>
+{% endfor %}</tbody></table>
+</div></section>
+</main></body></html>

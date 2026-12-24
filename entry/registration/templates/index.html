@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Реєстрація обладнання · Облік обладнання</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f8;color:#162e49;font:16px/1.5 system-ui,sans-serif}
+main{max-width:620px;margin:5vh auto;padding:0 18px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #cad4df;padding:16px 0;font-weight:600}
+h1{font-size:clamp(25px,5vw,32px);line-height:1.2;margin:28px 0 20px}
+section{background:white;border:1px solid #d6dfe7;border-radius:10px;padding:24px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input,button{font:inherit;border-radius:6px;padding:10px 14px}
+input{width:100%;border:1px solid #98acbe;color:inherit}
+button{background:#194e89;color:white;border:none;cursor:pointer;font-weight:600}
+button:hover{background:#103561}
+a{color:#174f91;text-underline-offset:3px}
+.field{margin:0 0 20px}.errorlist{list-style:none;padding:0;color:#a02b1c;margin:6px 0}
+.success{background:#dbf3e9;color:#154a35;padding:14px;border-radius:6px;overflow-wrap:anywhere}
+.filter{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.filter div{flex:1;min-width:140px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left}
+th,td{border-bottom:1px solid #e1e7ef;padding:12px 10px;overflow-wrap:anywhere}
+th{font-size:14px;color:#3d5570;background:#f2f6fb}
+td:first-child{font-weight:600}small{color:#516881}
+@media(max-width:560px){section{padding:14px}td,th{padding:8px 5px}table{font-size:14px}}
+</style>
+</head>
+<body><main>
+<header><span>Облік обладнання</span><a href="http://127.0.0.1:8001/">Перейти до реєстру</a></header>
+<h1>Реєстрація обладнання</h1>
+
+{% if saved %}<p role="status" class="success">Обладнання додано. {{ saved.code }} · {{ saved.name }} · каб. {{ saved.room }}</p>{% endif %}
+<section>
+<form method="post" action="/">
+{% csrf_token %}
+{% for field in form %}
+<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+{% endfor %}
+<div class="row"><button type="submit">Додати запис</button><small>Усі поля обов’язкові</small></div>
+</form>
+</section>
+</main></body></html>

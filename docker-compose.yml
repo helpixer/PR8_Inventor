@@ -1,0 +1,50 @@
+name: pr8-inventory
+services:
+  db:
+    image: postgres:14.1-alpine
+    environment:
+      POSTGRES_DB: inventory
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-pr8-local-only}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U student -d inventory"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  entry:
+    build: ./entry
+    environment: &database
+      POSTGRES_HOST: db
+      POSTGRES_DB: inventory
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-pr8-local-only}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000 --noreload"
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck: &http
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/', timeout=3).read()"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  registry:
+    build: ./registry
+    environment: *database
+    depends_on:
+      db:
+        condition: service_healthy
+      entry:
+        condition: service_healthy
+    command: python manage.py runserver 0.0.0.0:8000 --noreload
+    ports:
+      - "127.0.0.1:8001:8000"
+    healthcheck: *http
+
+volumes:
+  pgdata:
